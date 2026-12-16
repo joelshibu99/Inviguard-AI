@@ -1,0 +1,21 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { ALERT_LOG, CANDIDATES, DEMO_SESSION, LIVE_DETECTIONS } from '../data/mockData';
+import { colors } from '../theme/colors';
+import { formatConfidence, labelColor, labelIcon } from '../components/dashboard/feedUtils';
+
+export function ReportsScreen() {
+  const rate = LIVE_DETECTIONS.length ? Math.round((LIVE_DETECTIONS.filter(item => item.flagged).length / LIVE_DETECTIONS.length) * 100) : 0;
+  return <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <Text style={styles.eyebrow}>SESSION SUMMARY</Text><Text style={styles.title}>Reports</Text><Text style={styles.subtitle}>{DEMO_SESSION.hallName} · {DEMO_SESSION.subjectName}</Text>
+    <View style={styles.grid}><Summary value={String(LIVE_DETECTIONS.length)} label="Students monitored" icon="people-outline" /><Summary value={String(ALERT_LOG.length)} label="Recorded alerts" icon="notifications-outline" /><Summary value={`${rate}%`} label="Students flagged" icon="flag-outline" /></View>
+    <Text style={styles.section}>Flagged candidates</Text>
+    {CANDIDATES.map(candidate => <View key={candidate.id} style={styles.person}><View style={styles.avatar}><Ionicons name="person" size={17} color={colors.warning} /></View><View style={styles.grow}><Text style={styles.name}>{candidate.studentName}</Text><Text style={styles.meta}>Seat {candidate.seatNo} · {candidate.rollNo}</Text></View><Text style={styles.count}>{candidate.flaggedCount} alerts</Text></View>)}
+    <Text style={styles.section}>Recent detections</Text>
+    {ALERT_LOG.slice(0, 6).map(alert => { const tint = labelColor(alert.label); return <View key={alert.id} style={styles.alert}><Ionicons name={labelIcon(alert.label)} size={17} color={tint} /><View style={styles.grow}><Text style={styles.name}>{alert.label}</Text><Text style={styles.meta}>Seat {alert.seatNo} · {alert.studentName}</Text></View><View style={styles.end}><Text style={[styles.confidence, { color: tint }]}>{formatConfidence(alert.confidence)}</Text><Text style={styles.meta}>{alert.timestamp}</Text></View></View>; })}
+    <Text style={styles.footnote}>Summary generated from the demo session's local sample data.</Text>
+  </ScrollView>;
+}
+function Summary({ value, label, icon }: { value: string; label: string; icon: string }) { return <View style={styles.summary}><Ionicons name={icon} size={18} color={colors.primaryLight} /><Text style={styles.value}>{value}</Text><Text style={styles.label}>{label}</Text></View>; }
+const styles = StyleSheet.create({ screen: { flex:  1, backgroundColor: colors.background }, content: { padding: 18, paddingBottom: 30 }, eyebrow: { color: colors.primaryLight, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 }, title: { color: colors.textPrimary, fontSize: 25, fontWeight: '900', marginTop: 5 }, subtitle: { color: colors.textSecondary, fontSize: 13, marginTop: 4, marginBottom: 16 }, grid: { flexDirection: 'row', gap: 8 }, summary: { flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 13, padding: 11 }, value: { color: colors.textPrimary, fontSize: 22, fontWeight: '900', marginTop: 10 }, label: { color: colors.textSecondary, fontSize: 10, marginTop: 2 }, section: { color: colors.textPrimary, fontSize: 16, fontWeight: '900', marginTop: 22, marginBottom: 9 }, person: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border }, avatar: { width: 34, height: 34, borderRadius: 10, backgroundColor: `${colors.warning}1C`, alignItems: 'center', justifyContent: 'center' }, grow: { flex: 1 }, name: { color: colors.textPrimary, fontSize: 13, fontWeight: '800' }, meta: { color: colors.textMuted, fontSize: 10, marginTop: 3 }, count: { color: colors.warning, fontSize: 11, fontWeight: '800' }, alert: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border }, end: { alignItems: 'flex-end' }, confidence: { fontSize: 12, fontWeight: '900' }, footnote: { color: colors.textMuted, fontSize: 10, textAlign: 'center', marginTop: 16 } });
